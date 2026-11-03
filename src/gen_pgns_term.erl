@@ -124,6 +124,8 @@ pgn_definitions(
     case lists:keyfind('SchemaVersion', 1, Cs) of
         {'SchemaVersion', _, ["2.0.0"]} ->
             ok;
+        {'SchemaVersion', _, ["2.8.0"]} ->
+            ok;
         {'SchemaVersion', _, [UnknownVersion]} ->
             throw(File ++ ": unknown SchemaVersion: " ++ UnknownVersion);
         false ->
@@ -161,6 +163,8 @@ pgn_info([{'Id', _As, [Value]} | T], PGN, Ps) ->
     pgn_info(T, PGN, [{id, Value} | Ps]);
 pgn_info([{'Description', _As, Vs} | T], PGN, Ps) ->
     pgn_info(T, PGN, [{description, string(Vs)} | Ps]);
+pgn_info([{'ResearchDoc', _As, _Vs} | T], PGN, Ps) ->
+    pgn_info(T, PGN, Ps);
 pgn_info([{'ErlangModule', _As, Vs} | T], PGN, Ps) ->
     pgn_info(T, PGN, [{erlang_module, string(Vs)} | Ps]);
 pgn_info([{'Type', _As, [Value]} | T], PGN, Ps) ->
@@ -221,6 +225,8 @@ pgn_info([{'MinLength', _As, _Cs} | T], PGN, Ps) ->
 pgn_info([{'TransmissionIrregular', _As, _Cs} | T], PGN, Ps) ->
     pgn_info(T, PGN, Ps);
 pgn_info([{'TransmissionInterval', _As, _Cs} | T], PGN, Ps) ->
+    pgn_info(T, PGN, Ps);
+pgn_info([{'Priority', _As, _Cs} | T], PGN, Ps) ->
     pgn_info(T, PGN, Ps);
 pgn_info([], PGN, Ps) ->
     {PGN, lists:reverse(Ps)}.
@@ -286,22 +292,7 @@ field([{'EnumValues', _, Pairs} | T], Fs, Es) ->
 field([{'EnumBitValues', _, Pairs} | T], Fs, Es) ->
     field(T, [{bits, enumpairs(Pairs, 'Bit')} | Fs], Es);
 %% not used
-field([{'Offset', _, [_Value]} | T], Fs, Es) ->
-    field(T, Fs, Es);
-%% not used
-field([{'BitStart', _, [_Value]} | T], Fs, Es) ->
-    field(T, Fs, Es);
-%% not used
-field([{'BitOffset', _, [_Value]} | T], Fs, Es) ->
-    field(T, Fs, Es);
-%% not used
-field([{'RangeMin', _, [_Value]} | T], Fs, Es) ->
-    field(T, Fs, Es);
-%% not used
-field([{'Condition', _, [_Value]} | T], Fs, Es) ->
-    field(T, Fs, Es);
-%% not used
-field([{'PhysicalQuantity', _, [_Value]} | T], Fs, Es) ->
+field([{_, _, _} | T], Fs, Es) ->
     field(T, Fs, Es);
 field([], Fs, _Es) ->
     lists:reverse(Fs).
@@ -422,7 +413,23 @@ field_type("TIME") ->
     int;
 field_type("DATE") ->
     int;
+field_type("DURATION") ->
+    int;
+field_type("PGN") ->
+    int;
+field_type("ISO_NAME") ->
+    int;
+field_type("DYNAMIC_FIELD_KEY") ->
+    int;
+field_type("DYNAMIC_FIELD_LENGTH") ->
+    int;
+field_type("DYNAMIC_FIELD_VALUE") ->
+    variable;
 field_type("MMSI") ->
+    int;
+field_type("ADDRESS") ->
+    int;
+field_type("FIELD_INDEX") ->
     int;
 field_type("RESERVED") ->
     reserved;
