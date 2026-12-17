@@ -1,1 +1,1 @@
-13:52:52.054 7  49 255 130820 manufacturerProprietaryFastPacketGlobal:manufacturerCode = Fusion Electronics; industryCode = Marine; data = <<11,128,1,2,0,198,62,5,199,8,65,86,82,79,84,82,79,83>>
+13:52:52.054 7  49 255 130820 fusionTuner:manufacturerCode = Fusion Electronics; industryCode = Marine Industry; messageId = Tuner; sourceId = FM; scanning = 2; frequency = 88000000 Hz; signalStrength = 199; track = "AVROTROS"

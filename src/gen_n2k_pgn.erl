@@ -188,7 +188,8 @@ can_decode_var_length(Info) ->
 is_var_length_field(F) ->
     ?getval(length, F) == undefined andalso
         ?getval(bit_length_field, F) == undefined andalso
-        ?getval(var_length, F) == true.
+        ?getval(var_length, F) == true andalso
+        ?getval(type, F) == variable.
 
 %% generate the decode function
 write_decode0(Fd, [{PGN, Infos} | Ps]) ->

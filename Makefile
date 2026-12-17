@@ -49,6 +49,7 @@ $(DIALYZER_PLT):
 include erl.mk
 
 all: bin/n2k
+test: bin/n2k
 
 erl.mk:
 	curl -s -O https://raw.githubusercontent.com/mbj4668/erl.mk/main/$@
