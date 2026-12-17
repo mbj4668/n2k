@@ -52,7 +52,8 @@
 -type dec_error() ::
     %% the (generated) pgn decode function failed to decode the
     %% message
-    {pgn_decode_error, Src :: byte(), PGN :: integer()}
+    {pgn_decode_error, Src :: byte(), PGN :: integer(),
+        {Class :: error | exit | throw, Reason :: term(), erlang:stacktrace()}}
     %% a fast packet frame was received but the previous frame was
     %% not found
     | {frame_loss, Src :: byte(), PGN :: integer(), Order :: integer(), PrevIndex :: integer()}.
@@ -79,12 +80,10 @@ decode_nmea(Frame, Map0) ->
     {_Prio, PGN, Src, _Dst} = Id,
     case n2k_pgn:is_fast(PGN) of
         false ->
-            Message = {Time, Id, n2k_pgn:decode(PGN, Data)},
-            {true, Message, Map0};
+            decode_msg(Time, Id, Data, Map0);
         % complete message
         true when byte_size(Data) > 8 ->
-            Message = {Time, Id, n2k_pgn:decode(PGN, Data)},
-            {true, Message, Map0};
+            decode_msg(Time, Id, Data, Map0);
         true ->
             case Data of
                 <<_Order:3, 0:5, PLen, PayLoad/binary>> when
@@ -94,7 +93,7 @@ decode_nmea(Frame, Map0) ->
                     %% whole message fits in this frame
                     Data1 = binary_part(PayLoad, 0, PLen),
                     Map1 = maps:remove({Src, PGN}, Map0),
-                    decode_fast(Time, Id, Data1, Map1);
+                    decode_msg(Time, Id, Data1, Map1);
                 <<Order:3, 0:5, PLen, PayLoad/binary>> ->
                     %% this is the first of the fast messages, store
                     %% for assembly
@@ -116,7 +115,7 @@ decode_nmea(Frame, Map0) ->
                                     Data2 =
                                         list_to_binary(lists:reverse(Data1)),
                                     Map1 = maps:remove({Src, PGN}, Map0),
-                                    decode_fast(Time, Id, Data2, Map1)
+                                    decode_msg(Time, Id, Data2, Map1)
                             end;
                         _ ->
                             {error, {frame_loss, Src, PGN, Order, PrevIndex}, Map0}
@@ -128,18 +127,14 @@ decode_nmea(Frame, Map0) ->
         %            {true, Message, Map0}
     end.
 
-decode_fast(Time, Id, Data, Map) ->
+decode_msg(Time, Id, Data, Map) ->
     {_Prio, PGN, Src, _Dst} = Id,
     try
         Message = {Time, Id, n2k_pgn:decode(PGN, Data)},
         {true, Message, Map}
     catch
-        _:_X:Stacktrace ->
-            io:format(
-                "** error: ~p ~p\n",
-                [_X, Stacktrace]
-            ),
-            {error, {pgn_decode_error, Src, PGN}, Map}
+        Class:Reason:Stacktrace ->
+            {error, {pgn_decode_error, Src, PGN, {Class, Reason, Stacktrace}}, Map}
     end.
 
 -spec fmt_error(dec_error()) -> io_lib:chars().
@@ -148,8 +143,11 @@ fmt_error({frame_loss, Src, PGN, Order, PrevIndex}) ->
         "warning: pgn ~w:~w, order ~w, frame lost ~w\n",
         [Src, PGN, Order, PrevIndex]
     );
-fmt_error({pgn_decode_error, Src, PGN}) ->
-    io_lib:format("warning: pgn ~w:~w, could not decode\n", [Src, PGN]).
+fmt_error({pgn_decode_error, Src, PGN, {Class, Reason, _Stacktrace}}) ->
+    io_lib:format(
+        "warning: pgn ~w:~w, could not decode: ~w:~0P\n",
+        [Src, PGN, Class, Reason, 10]
+    ).
 
 % Reserved bit in CAN header. Always 0 in NMEA2000.
 -define(R1, 0).

@@ -187,7 +187,7 @@ do_convert(Env, CmdStack, Quiet, InFmt0, OutFmt, PStr, SrcIds, PGNs, Expr, OutFN
                                         frame_lost(Src, PGN, Order, ETab, Cnts),
                                         State1;
                                     {error, Error, State1} ->
-                                        io:format(standard_error, n2k:fmt_error(Error), []),
+                                        io:format(standard_error, "~s", [n2k:fmt_error(Error)]),
                                         State1
                                 end;
                             (SrvRec, State0) when InFmt == can ->
@@ -257,7 +257,7 @@ do_convert(Env, CmdStack, Quiet, InFmt0, OutFmt, PStr, SrcIds, PGNs, Expr, OutFN
                                         frame_lost(Src, PGN, Order, ETab, Cnts),
                                         State1;
                                     {error, Error, State1} ->
-                                        io:format(standard_error, n2k:fmt_error(Error), []),
+                                        io:format(standard_error, "~s", [n2k:fmt_error(Error)]),
                                         State1
                                 end;
                             (_SrvRec, State0) when InFmt == can ->
