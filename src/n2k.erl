@@ -87,6 +87,14 @@ decode_nmea(Frame, Map0) ->
             {true, Message, Map0};
         true ->
             case Data of
+                <<_Order:3, 0:5, PLen, PayLoad/binary>> when
+                    PLen =< byte_size(PayLoad)
+                ->
+                    %% this is the first of the fast messages, and the
+                    %% whole message fits in this frame
+                    Data1 = binary_part(PayLoad, 0, PLen),
+                    Map1 = maps:remove({Src, PGN}, Map0),
+                    decode_fast(Time, Id, Data1, Map1);
                 <<Order:3, 0:5, PLen, PayLoad/binary>> ->
                     %% this is the first of the fast messages, store
                     %% for assembly
@@ -108,17 +116,7 @@ decode_nmea(Frame, Map0) ->
                                     Data2 =
                                         list_to_binary(lists:reverse(Data1)),
                                     Map1 = maps:remove({Src, PGN}, Map0),
-                                    try
-                                        Message = {Time, Id, n2k_pgn:decode(PGN, Data2)},
-                                        {true, Message, Map1}
-                                    catch
-                                        _:_X:Stacktrace ->
-                                            io:format(
-                                                "** error: ~p ~p\n",
-                                                [_X, Stacktrace]
-                                            ),
-                                            {error, {pgn_decode_error, Src, PGN}, Map1}
-                                    end
+                                    decode_fast(Time, Id, Data2, Map1)
                             end;
                         _ ->
                             {error, {frame_loss, Src, PGN, Order, PrevIndex}, Map0}
@@ -128,6 +126,20 @@ decode_nmea(Frame, Map0) ->
         %            Message = {Time, Id,
         %                      {unknown, [{unknown, binary_to_list(Data)}]}},
         %            {true, Message, Map0}
+    end.
+
+decode_fast(Time, Id, Data, Map) ->
+    {_Prio, PGN, Src, _Dst} = Id,
+    try
+        Message = {Time, Id, n2k_pgn:decode(PGN, Data)},
+        {true, Message, Map}
+    catch
+        _:_X:Stacktrace ->
+            io:format(
+                "** error: ~p ~p\n",
+                [_X, Stacktrace]
+            ),
+            {error, {pgn_decode_error, Src, PGN}, Map}
     end.
 
 -spec fmt_error(dec_error()) -> io_lib:chars().
