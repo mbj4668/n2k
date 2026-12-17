@@ -11,6 +11,11 @@ CUSTOM_PGN_XMLS = $(wildcard $(CUSTOM_DIR)/*-pgns.xml)
 
 CUSTOM_MODULES = $(basename $(notdir $(wildcard $(CUSTOM_DIR)/*.erl)))
 
+# Let n2k_csv_files_tests also run the tests in $(CUSTOM_DIR)/test
+ifdef CUSTOM_DIR
+EUNIT_ERL_OPTS += -n2k_custom_test_dir $(CUSTOM_DIR)/test
+endif
+
 PGNS_YAML = $(wildcard src/*-pgns.yaml)
 PGNS_XML = src/canboat.xml $(PGNS_YAML:%.yaml=%.xml) $(CUSTOM_PGN_XMLS)
 

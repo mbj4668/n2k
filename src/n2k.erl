@@ -111,9 +111,13 @@ decode_nmea(Frame, Map0) ->
                                     Map1 = maps:put({Src, PGN}, P, Map0),
                                     {false, Map1};
                                 _ ->
-                                    %% last frame
+                                    %% last frame; drop the padding after
+                                    %% the declared message length
+                                    LastPayLoad = binary_part(PayLoad, 0, PLen0),
                                     Data2 =
-                                        list_to_binary(lists:reverse(Data1)),
+                                        list_to_binary(
+                                            lists:reverse([LastPayLoad | Data0])
+                                        ),
                                     Map1 = maps:remove({Src, PGN}, Map0),
                                     decode_msg(Time, Id, Data2, Map1)
                             end;
@@ -296,8 +300,14 @@ fmt_date({Y, M, D}) ->
         [Y, M, D]
     ).
 
+fmt_time(VInt, Decimals) when not is_integer(Decimals) ->
+    %% e.g. totalEngineHours; print the number of seconds
+    integer_to_list(VInt);
 fmt_time(VInt, Decimals) ->
-    V = integer_to_list(VInt),
+    %% pad with zeros so that there is at least one digit before the
+    %% decimals, e.g. 0 with 3 decimals is "0000" (0.000 s)
+    V0 = integer_to_list(VInt),
+    V = lists:duplicate(max(0, Decimals + 1 - length(V0)), $0) ++ V0,
     try
         MsStr =
             if
@@ -360,10 +370,10 @@ fmt_val(MsgName, Name, Val, Fields, Pretty) ->
                     fmt_date(Date);
                 s ->
                     fmt_time(Val, Decimals);
-                'K' when Decimals == 2 ->
-                    ValC = Val - 27315,
+                'K' ->
+                    ValC = Val * Resolution - 273.15,
                     [
-                        io_lib:format("~.*f", [Decimals, ValC * Resolution]),
+                        io_lib:format("~.*f", [Decimals, ValC]),
                         " C"
                     ];
                 'Pa' when Decimals == -2 ->

@@ -1,0 +1,5 @@
+07:52:17.030 2   0 255 130306 windData:sid = Unknown; windSpeed = 3.16 m/s; windAngle = 349.5 deg; reference = Apparent
+07:52:22.354 2   0 255 130306 windData:sid = Unknown; windSpeed = 3.13 m/s; windAngle = 353.4 deg; reference = Apparent
+07:52:27.680 2   0 255 130306 windData:sid = Unknown; windSpeed = 4.00 m/s; windAngle = 356.2 deg; reference = True (water referenced)
+07:52:32.914 2   0 255 130306 windData:sid = Unknown; windSpeed = 4.26 m/s; windAngle = 1.5 deg; reference = True (water referenced)
+07:52:38.095 2   0 255 130306 windData:sid = Unknown; windSpeed = 3.05 m/s; windAngle = 5.5 deg; reference = True (water referenced)

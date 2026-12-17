@@ -282,28 +282,15 @@ write_decode_info(Fd, Info) ->
     Fs = ?getval(fields, Info, []),
     {FixedFs, Repeat1, _Repeat2} = split_fields(Fs, Info),
     ID = get_id(Info),
+    Ends = ?getval(ends, Info),
     if
+        Repeat1 =:= undefined andalso Ends /= undefined ->
+            write_decode_ends(Fd, Info, Fs, Ends, ID);
         Repeat1 =:= undefined ->
             {FixedMatches, FixedBindings, FixedGuards} =
                 format_fields(FixedFs, Fs, true),
-            LastF = lists:last(Fs),
-            Trail =
-                case ?getval(id, LastF) of
-                    "data" ->
-                        "";
-                    _ ->
-                        case is_var_length_field(LastF) of
-                            true -> "";
-                            false -> ",_/bitstring"
-                        end
-                end,
-            {PreDecode, PostDecode} =
-                case ?getval(erlang_module, Info, undefined) of
-                    undefined ->
-                        {"", ""};
-                    Mod ->
-                        {[Mod, ":decode("], ")"}
-                end,
+            Trail = trail(Fs),
+            {PreDecode, PostDecode} = pre_post_decode(Info),
             io:format(
                 Fd,
                 "    <<~s" ++ Trail ++
@@ -342,6 +329,96 @@ write_decode_info(Fd, Info) ->
                 ]
             )
     end.
+
+trail(Fs) ->
+    LastF = lists:last(Fs),
+    case ?getval(id, LastF) of
+        "data" ->
+            "";
+        _ ->
+            case is_var_length_field(LastF) of
+                true -> "";
+                false -> ",_/bitstring"
+            end
+    end.
+
+pre_post_decode(Info) ->
+    case ?getval(erlang_module, Info, undefined) of
+        undefined ->
+            {"", ""};
+        Mod ->
+            {[Mod, ":decode("], ")"}
+    end.
+
+%% The message may end after each field count in Ends (see
+%% gen_pgns_term:add_ends/1).  Match the shortest message first, and
+%% then each following group of fields in a nested case, e.g.:
+%%
+%%    <<A:8,B:8,__REST1/bitstring>> ->
+%%      case __REST1 of
+%%        <<C:8,__REST2/bitstring>> ->
+%%          case __REST2 of
+%%            <<D:8,_/bitstring>> -> {id,[A,B,C,D]};
+%%            _ -> {id,[A,B,C]}
+%%          end;
+%%        _ -> {id,[A,B]}
+%%      end;
+write_decode_ends(Fd, Info, Fs, Ends, ID) ->
+    Groups = split_at_ends(Fs, Ends, 0),
+    [G0 | Gs] = Groups,
+    {Matches, Bindings, Guards} = format_fields(G0, Fs, false, 0),
+    io:format(
+        Fd,
+        "    <<~s,__REST1/bitstring>> ~s ->\n~s",
+        [Matches, Guards, [["      ", Bindings, "\n"] || Bindings /= ""]]
+    ),
+    write_decode_ends_case(Fd, Info, Fs, Gs, G0, 1, ID),
+    io:format(Fd, ";\n", []),
+    ok.
+
+write_decode_ends_case(Fd, Info, Fs, [G | Gs], DoneFs, Level, ID) ->
+    IsLast = Gs == [],
+    %% the variables in this level are numbered from Level*1000
+    {Matches, Bindings, Guards} =
+        format_fields(G, Fs, IsLast, Level * 1000),
+    %% assertion; all Match fields are in the first group
+    "" = Guards,
+    Trail =
+        if
+            IsLast -> trail(G);
+            true -> io_lib:format(",__REST~w/bitstring", [Level + 1])
+        end,
+    I = lists:duplicate(4 * Level, $\s),
+    io:format(
+        Fd,
+        "~s  case __REST~w of\n"
+        "~s    <<~s~s>> ->\n"
+        "~s",
+        [I, Level, I, Matches, Trail, [[I, "      ", Bindings, "\n"] || Bindings /= ""]]
+    ),
+    if
+        IsLast ->
+            write_decode_ends_result(Fd, Info, ID, DoneFs ++ G, [I, "      "]);
+        true ->
+            write_decode_ends_case(Fd, Info, Fs, Gs, DoneFs ++ G, Level + 1, ID)
+    end,
+    io:format(Fd, ";\n~s    _ ->\n", [I]),
+    write_decode_ends_result(Fd, Info, ID, DoneFs, [I, "      "]),
+    io:format(Fd, "\n~s  end", [I]).
+
+write_decode_ends_result(Fd, Info, ID, Fs, Indent) ->
+    {PreDecode, PostDecode} = pre_post_decode(Info),
+    io:format(
+        Fd,
+        "~s~s{~s,[~s]}~s",
+        [Indent, PreDecode, ID, format_bindings(Fs), PostDecode]
+    ).
+
+split_at_ends(Fs, [End | Ends], Prev) ->
+    {G, Rest} = lists:split(End - Prev, Fs),
+    [G | split_at_ends(Rest, Ends, End)];
+split_at_ends(Fs, [], _) ->
+    [Fs].
 
 write_decode_set1(Fd, [{PGN, Infos} | Ps]) ->
     write_decode_set1(Fd, PGN, Infos),
@@ -520,7 +597,13 @@ catmap(Fun, [F | Fs], Arg, Sep) ->
 %% it is a simple field), or create a guard for it.
 
 format_fields(Fs, AllFs, StripTailing) ->
-    {Matches0, FVars0} = field_matches(Fs, 0, 0, [], [], []),
+    format_fields(Fs, AllFs, StripTailing, 0).
+
+%% FirstVarN is the number of the first generated variable.  It is
+%% used to make the variables unique when several patterns are
+%% matched in the same function clause.
+format_fields(Fs, AllFs, StripTailing, FirstVarN) ->
+    {Matches0, FVars0} = field_matches(Fs, 0, FirstVarN, [], [], []),
     {Matches1, FVars1} = replace_bytes(Matches0, FVars0, AllFs, [], []),
     {Matches2, FVars2} = replace_single_var(FVars1, Matches1, AllFs, []),
     Matches3 =

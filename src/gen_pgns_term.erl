@@ -220,6 +220,8 @@ pgn_info([{'FieldCount', _As, _Cs} | T], PGN, Ps) ->
     pgn_info(T, PGN, Ps);
 pgn_info([{'Length', _As, _Cs} | T], PGN, Ps) ->
     pgn_info(T, PGN, Ps);
+pgn_info([{'MinLength', _As, [Value]} | T], PGN, Ps) ->
+    pgn_info(T, PGN, [{min_length, list_to_integer(Value)} | Ps]);
 pgn_info([{'MinLength', _As, _Cs} | T], PGN, Ps) ->
     pgn_info(T, PGN, Ps);
 pgn_info([{'TransmissionIrregular', _As, _Cs} | T], PGN, Ps) ->
@@ -471,7 +473,123 @@ process_def({PGNs, Enums1, Enums2, Bits1}, Manufacturers, PgnErl) ->
     NewPGNs0 = patch_pgns(lists:keysort(1, PGNs), PgnErl),
     NewPGNs1 = filter_pgns(NewPGNs0, Manufacturers),
     NewPGNs2 = expand_pgns(NewPGNs1),
-    {NewPGNs2, Enums1, Enums2, Bits1}.
+    NewPGNs3 = add_ends(NewPGNs2),
+    {NewPGNs3, Enums1, Enums2, Bits1}.
+
+%% Many devices send shorter messages than the full definition, and
+%% leave out trailing fields (e.g. AIS PGNs without the Transceiver
+%% Information and Sequence ID).
+%%
+%% For each definition, we compute the places where a message may
+%% end, as a list of field counts {ends, [N1, N2, ...]}, in increasing
+%% order, not including the full length.  The code generator uses this
+%% to first match the shortest message, and then match the remaining
+%% fields in nested case expressions.
+%%
+%% A message may end:
+%%   o  before a group of fields that are marked new_in (expand_pgns/1
+%%      generates one variation per group; they are folded into the
+%%      full definition here)
+%%   o  after any field that covers MinLength bytes, if all fields
+%%      have fixed length, and all fields with a Match value are kept.
+%%
+%% Since the code generator matches whole bytes, a message may only
+%% end on a byte boundary.  Two ends with the same non-reserved fields
+%% give the same result, so only the longest of them is kept.
+add_ends(PGNs) ->
+    lists:append([merge_variations(Infos) || Infos <- group_by_pgn(PGNs)]).
+
+group_by_pgn([{PGN, _} = H | T]) ->
+    {Same, Rest} = lists:splitwith(fun({P, _}) -> P == PGN end, T),
+    [[H | Same] | group_by_pgn(Rest)];
+group_by_pgn([]) ->
+    [].
+
+merge_variations(Infos) ->
+    Merged =
+        lists:foldl(
+            fun({PGN, Info}, Acc) ->
+                Fs = proplists:get_value(fields, Info),
+                IsVariation = fun({_, {Full, _}}) -> is_variation_of(Info, Full) end,
+                case lists:splitwith(fun(X) -> not IsVariation(X) end, Acc) of
+                    {Before, [{_, {Full, Ends}} | After]} ->
+                        Before ++ [{PGN, {Full, [length(Fs) | Ends]}} | After];
+                    {_, []} ->
+                        Acc ++ [{PGN, {Info, []}}]
+                end
+            end,
+            [],
+            Infos
+        ),
+    [
+        {PGN, info_ends(Info, NewInEnds, length(Merged))}
+     || {PGN, {Info, NewInEnds}} <- Merged
+    ].
+
+is_variation_of(Info, Full) ->
+    Fs = proplists:get_value(fields, Info),
+    FullFs = proplists:get_value(fields, Full),
+    proplists:get_value(id, Info) == proplists:get_value(id, Full) andalso
+        length(Fs) < length(FullFs) andalso
+        lists:prefix(Fs, FullFs).
+
+info_ends(Info, NewInEnds, NoOfDefs) ->
+    Fs = proplists:get_value(fields, Info),
+    Lengths = [proplists:get_value(length, F) || F <- Fs],
+    IsFixed =
+        not lists:member(undefined, Lengths) andalso
+            not lists:keymember(repeating_field_set1_size, 1, Info),
+    LastMatch =
+        lists:foldl(
+            fun({I, F}, Acc) ->
+                case lists:keymember(match, 1, F) of
+                    true -> I;
+                    false -> Acc
+                end
+            end,
+            0,
+            lists:zip(lists:seq(1, length(Fs)), Fs)
+        ),
+    MinBits = 8 * proplists:get_value(min_length, Info, 0),
+    MinLengthEnds =
+        if
+            %% If there are several definitions of this PGN, a shorter
+            %% message could be another definition, unless it is
+            %% identified by a Match value.
+            IsFixed andalso MinBits > 0 andalso
+                (NoOfDefs == 1 orelse LastMatch > 0) ->
+                [
+                    N
+                 || N <- lists:seq(max(1, LastMatch), length(Fs) - 1),
+                    lists:sum(lists:sublist(Lengths, N)) >= MinBits,
+                    is_byte_aligned(lists:sublist(Fs, N))
+                ];
+            true ->
+                []
+        end,
+    %% assertion; variations from expand_pgns/1 must end on a byte boundary
+    true = lists:all(fun(N) -> is_byte_aligned(lists:sublist(Fs, N)) end, NewInEnds),
+    Ends0 = lists:usort(NewInEnds ++ MinLengthEnds),
+    case drop_equal_ends(Ends0 ++ [length(Fs)], Fs) of
+        [] -> Info;
+        Ends -> Info ++ [{ends, Ends}]
+    end.
+
+is_byte_aligned(Fs) ->
+    lists:sum([proplists:get_value(length, F) || F <- Fs]) rem 8 == 0.
+
+%% Drop an end if the fields up to the next end are all reserved.
+%% The last element is the full length, which is not returned.
+drop_equal_ends([N, Next | T], Fs) ->
+    case ends_key(N, Fs) == ends_key(Next, Fs) of
+        true -> drop_equal_ends([Next | T], Fs);
+        false -> [N | drop_equal_ends([Next | T], Fs)]
+    end;
+drop_equal_ends([_Full], _Fs) ->
+    [].
+
+ends_key(N, Fs) ->
+    [F || F <- lists:sublist(Fs, N), not lists:member({type, reserved}, F)].
 
 %% o  Remove all "fallback" definitions.  These are not proper
 %%    definitons anyway

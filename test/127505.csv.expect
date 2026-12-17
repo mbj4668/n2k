@@ -1,0 +1,4 @@
+07:52:17.020 6 114 255 127505 fluidLevel:instance = 1; type = Water; level = 12.856 %; capacity = 117.0 L
+07:52:17.021 6 113 255 127505 fluidLevel:instance = 2; type = Water; level = 0.000 %; capacity = 150.0 L
+07:52:17.022 6 112 255 127505 fluidLevel:instance = 0; type = Fuel; level = 86.000 %; capacity = 120.0 L
+07:52:36.810 6 112 255 127505 fluidLevel:instance = 0; type = Fuel; level = 84.100 %; capacity = 120.0 L

@@ -1,0 +1,7 @@
+19:57:03.280 3   7 255 126992 systemTime:sid = Unknown; source = GPS; date = 2016-02-28; time = 19:57:06.0000
+19:57:03.429 3  33 255 126992 systemTime:sid = 199; source = GPS; date = 2016-02-28; time = 19:57:04.5000
+19:58:06.530 3  33 255 126992 systemTime:sid = 76; source = GPS; date = 2016-02-28; time = 19:58:07.5000
+19:58:06.531 3   7 255 126992 systemTime:sid = Unknown; source = GPS; date = 2016-02-28; time = 19:58:09.2000
+16:41:09.087 3  18 255 126992 systemTime:sid = 90; source = GPS; date = 2016-04-09; time = 16:41:07.0000
+16:41:09.938 3 127 255 126992 systemTime:sid = 0; source = GPS; date = 2016-04-09; time = 16:41:09.4000
+16:41:10.068 3   0 255 126992 systemTime:sid = 224; source = GPS; date = 2016-04-09; time = 16:41:08.0000
