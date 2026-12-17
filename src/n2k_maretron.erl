@@ -164,7 +164,7 @@ tank_meter_get_depth(_Transport, _Device) ->
 
 %% %% FIXME: on timeout, re-send, abort after N attempts.
 %% get_depth_raw_line(Line, S) when is_binary(Line) ->
-%%     {Frame, _Dir} = n2k_raw:decode_raw(Line),
+%%     {Frame, _Dir} = n2k_yd_raw:decode_raw(Line),
 %%     {_Time, {_Pri, PGN, Src, _Dst}, _Data} = Frame,
 %%     if
 %%         PGN == 126720 andalso Src == S#get_depth.dev ->

@@ -34,7 +34,7 @@ open_raw_ip(udp, Address, Port, LPort) ->
         {ok, Sock} ->
             SendF =
                 fun(Frame) ->
-                    Packet = n2k_raw:encode_raw_frame(Frame),
+                    Packet = n2k_yd_raw:encode_raw_frame(Frame),
                     gen_udp:send(Sock, Address, Port, Packet)
                 end,
             CloseF = fun() -> gen_udp:close(Sock) end,
@@ -52,7 +52,7 @@ open_raw_ip(tcp, Address, Port, _) ->
         {ok, Sock} ->
             SendF =
                 fun(Frame) ->
-                    Packet = n2k_raw:encode_raw_frame(Frame),
+                    Packet = n2k_yd_raw:encode_raw_frame(Frame),
                     gen_tcp:send(Sock, Packet)
                 end,
             CloseF = fun() -> gen_tcp:close(Sock) end,
@@ -118,7 +118,7 @@ init_recv(Format, HandleF, HandleInitS) ->
             {
                 fun
                     (Line, HandleS) when is_binary(Line) ->
-                        {Frame, _Dir} = n2k_raw:decode_raw(Line),
+                        {Frame, _Dir} = n2k_yd_raw:decode_raw(Line),
                         HandleF({frame, Frame}, HandleS);
                     (Else, HandleS) ->
                         HandleF(Else, HandleS)
@@ -131,7 +131,7 @@ init_recv(Format, HandleF, HandleInitS) ->
                     (_, {done, _} = Done) ->
                         Done;
                     (Line, {N2kS0, HandleS0}) when is_binary(Line) ->
-                        {Frame, _Dir} = n2k_raw:decode_raw(Line),
+                        {Frame, _Dir} = n2k_yd_raw:decode_raw(Line),
                         {_Time, {_Prio, PGN, _Src, _Dst}, _Data} = Frame,
                         case PGNs == all orelse lists:member(PGN, PGNs) of
                             true ->

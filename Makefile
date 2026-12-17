@@ -63,12 +63,24 @@ src/pgns.term: ebin/gen_pgns_term.beam $(PGNS_XML)
 ebin/%.beam: $(CUSTOM_DIR)/%.erl $(BEHAVIOR_BEAMS)
 	erlc $(ERLC_OPTS) -pa ebin -o ebin $<
 
+ebin/n2k_socketcan.beam: src/n2k_socketcan.hrl
+
 src/%-pgns.xml: src/%-pgns.yaml
 	tools/pgns-yaml-to-xml $< > $@
+
+src/n2k_socketcan.hrl: build/gen_socketcan
+	$< > $@
+
+build/gen_socketcan: build/gen_socketcan.c
+	gcc -o $@ $<
+
+build/gen_socketcan.c: build/gen_socketcan_c.awk src/n2k_socketcan.txt
+	awk -f $< src/n2k_socketcan.txt > $@
 
 clean: n2k-clean
 
 n2k-clean:
-	rm -f src/n2k_pgn.erl src/pgns.term bin/n2k $(PGNS_YAML:%.yaml=%.xml)
+	rm -f src/n2k_pgn.erl src/pgns.term bin/n2k $(PGNS_YAML:%.yaml=%.xml) \
+	build/gen_socketcan build/gen_socketcan.c src/n2k_socketcan.hrl
 
 test-build-erl: MANUFACTURER_CODES = all

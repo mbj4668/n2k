@@ -1,0 +1,27 @@
+PF_CAN u
+CAN_RAW u
+
+%% record timestamps on the packets
+SO_TIMESTAMPING_NEW u
+%% retrieve memory information
+SO_MEMINFO u
+
+SOL_CAN_RAW u
+CAN_RAW_ERR_FILTER u
+CAN_RAW_RECV_OWN_MSGS u
+
+%% keep the driver's hardware timestamp
+SOF_TIMESTAMPING_RX_HARDWARE u
+%% the kernel stamps each frame as it enters the network stack
+SOF_TIMESTAMPING_RX_SOFTWARE u
+%% put the software stamp in the control message, as [0]
+SOF_TIMESTAMPING_SOFTWARE u
+%% put the hardware stamp in the control message, as [2]
+SOF_TIMESTAMPING_RAW_HARDWARE u
+
+CAN_EFF_FLAG X
+CAN_RTR_FLAG X
+CAN_ERR_FLAG X
+CAN_EFF_MASK X
+
+CAN_ERR_MASK X

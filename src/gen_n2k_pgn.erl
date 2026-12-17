@@ -158,10 +158,37 @@ filter_pgns([{126208, Infos} | T]) ->
     %% generated table of all PGNs and their fields.  For example
     %% `pgn_field(PGN, FieldNumber)`.
     [{126208, Infos2} | filter_pgns(T)];
-filter_pgns([PGN | T]) ->
-    [PGN | filter_pgns(T)];
+filter_pgns([{PGN, Infos} | T]) ->
+    case [Info || Info <- Infos, can_decode_var_length(Info)] of
+        [] ->
+            filter_pgns(T);
+        Infos2 ->
+            [{PGN, Infos2} | filter_pgns(T)]
+    end;
 filter_pgns([]) ->
     [].
+
+%% A field with variable length and no length reference can only be
+%% decoded if it is the last field in the PGN, and not part of a
+%% repeating field set.  PGNs that don't fulfil this are not generated,
+%% and are decoded as unknown.
+can_decode_var_length(Info) ->
+    Fs = ?getval(fields, Info),
+    VarFs = [F || F <- Fs, is_var_length_field(F)],
+    case VarFs of
+        [] ->
+            true;
+        [VarF] ->
+            VarF == lists:last(Fs) andalso
+                not lists:keymember(repeating_field_set1_size, 1, Info);
+        _ ->
+            false
+    end.
+
+is_var_length_field(F) ->
+    ?getval(length, F) == undefined andalso
+        ?getval(bit_length_field, F) == undefined andalso
+        ?getval(var_length, F) == true.
 
 %% generate the decode function
 write_decode0(Fd, [{PGN, Infos} | Ps]) ->
@@ -258,12 +285,16 @@ write_decode_info(Fd, Info) ->
         Repeat1 =:= undefined ->
             {FixedMatches, FixedBindings, FixedGuards} =
                 format_fields(FixedFs, Fs, true),
+            LastF = lists:last(Fs),
             Trail =
-                case ?getval(id, lists:last(Fs)) of
+                case ?getval(id, LastF) of
                     "data" ->
                         "";
                     _ ->
-                        ",_/bitstring"
+                        case is_var_length_field(LastF) of
+                            true -> "";
+                            false -> ",_/bitstring"
+                        end
                 end,
             {PreDecode, PostDecode} =
                 case ?getval(erlang_module, Info, undefined) of
@@ -847,7 +878,10 @@ format_field(F, DirectMatch, AllFs) ->
                             string_variable_medium ->
                                 -2;
                             string_lz ->
-                                -3
+                                -3;
+                            variable ->
+                                %% var_length field; match rest of data
+                                -4
                         end
                 end
         end,
@@ -891,6 +925,8 @@ format_field(F, DirectMatch, AllFs) ->
             [Var, "_L:16", ",", Var, ":(", Var, "_L-2)/binary"];
         Size == -3 ->
             [Var, "_L:8", ",", Var, ":(", Var, "_L)/binary"];
+        Size == -4 ->
+            [Var, "/bitstring"];
         IsMatch andalso BitType == "bitstring" ->
             [Var, ":", Size];
         Id == "data" ->

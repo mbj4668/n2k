@@ -20,7 +20,7 @@
 %%%   N - 0 means first CAN interface, 1 means second CAN interface
 %%%   D - 0 means 'rx', 1 means 'tx'
 %%%   T - 0 means CAN frame, 1 means service record
--module(n2k_can).
+-module(n2k_yd_can).
 
 -export([read_can_file/1, read_can_file/3]).
 -export([decode_can/1]).
@@ -65,7 +65,7 @@ read_can_fd(Fd, F, Acc) ->
             {Frame, _Dir} = decode_can(Record),
             read_can_fd(Fd, F, F(Frame, Acc));
         _ ->
-            lists:reverse(Acc)
+            Acc
     end.
 
 -spec decode_can(Record :: binary()) -> {can_frame(), dir()}.

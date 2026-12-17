@@ -11,7 +11,7 @@ The program `bin/n2k` can be used from the command line to convert or
 pretty print files with NMEA 2000 frames or messages in one of the
 supported formats.
 
-The functions `n2k_raw:decode_raw/1` and `n2k_csv:decode_csv/1` can be
+The functions `n2k_yd_raw:decode_raw/1` and `n2k_yd_csv:decode_csv/1` can be
 used to decode captured packets into NMEA 2000 frames.  The frames can
 be decoded into messages by calling `n2k:decode_nmea/2`.
 

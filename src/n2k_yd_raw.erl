@@ -8,7 +8,7 @@
 %%%     D is direction, 'R' or 'T'
 %%%     msgid is 29-bit canid in hex
 %%%     b0-b7 is data in hex
--module(n2k_raw).
+-module(n2k_yd_raw).
 
 -export([read_raw_file/1, read_raw_file/3]).
 -export([decode_raw/1]).

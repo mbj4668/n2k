@@ -9,7 +9,7 @@
 %%%   PPPP CanId or 16#ffffffff for service record
 %%%   s sequence number
 %%%   B length of byte array
--module(n2k_dat).
+-module(n2k_yd_dat).
 
 -export([read_dat_file/1, read_dat_file/3]).
 -export([fmt_service_record/1]).
@@ -67,7 +67,7 @@ read_dat_fd(Fd, F, Acc) ->
                 PGN == 59904 ->
                     {ok, Data} = file:read(Fd, 3);
                 true ->
-                    case catch n2k_pgn:is_fast(PGN) of
+                    case n2k_pgn:is_fast(PGN) of
                         true ->
                             {ok, <<_Seq:8, Len:8>>} = file:read(Fd, 2),
                             {ok, Data} = file:read(Fd, Len);
