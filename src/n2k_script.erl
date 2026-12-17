@@ -753,7 +753,7 @@ do_maretron_compass_set_rate_of_turn_dampening(_Env, CmdStack, Period) ->
 
 do_maretron_compass_set_rate_of_turn_dampening_req(Device, Period) ->
     fun(Transport) ->
-        n2k_maretron:compass_set_rate_of_turn_dampening(Transport, Device, Period)
+        n2k_maretron:compass_set_rate_of_turn_damping(Transport, Device, Period)
     end.
 
 cmd_maretron_tank_meter() ->
@@ -780,9 +780,12 @@ do_maretron_get_depth(_Env, CmdStack, Device) ->
 
 do_maretron_get_depth_req(Device) ->
     fun(Transport) ->
-        case n2k_maretron:get_depth(Transport, Device) of
+        case n2k_maretron:tank_meter_get_depth(Transport, Device) of
             {ok, Msg} ->
-                io:format("~s\n", [n2k:fmt_nmea_message(Msg, true)])
+                io:format("~s\n", [n2k:fmt_nmea_message(Msg, true)]);
+            nyi ->
+                io:format(standard_error, "** Error: get-depth is not implemented\n", []),
+                halt(1)
         end
     end.
 
