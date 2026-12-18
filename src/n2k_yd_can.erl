@@ -19,7 +19,7 @@
 %%%
 %%%   N - 0 means first CAN interface, 1 means second CAN interface
 %%%   D - 0 means 'rx', 1 means 'tx'
-%%%   T - 0 means CAN frame, 1 means service record
+%%%   T - 0 means 29-bit ID, 1 means 11-bit ID
 -module(n2k_yd_can).
 
 -export([read_can_file/1, read_can_file/3]).
