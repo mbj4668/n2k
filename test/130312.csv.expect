@@ -1,0 +1,6 @@
+09:16:41.635 5   4 255 130312 temperature:sid = Unknown; instance = Unknown; source = Unknown; actualTemperature = Unknown; setTemperature = Unknown
+09:45:26.541 5   4 255 130312 temperature:sid = 107; instance = 0; source = Sea Temperature; actualTemperature = 17.86 C; setTemperature = Unknown
+10:16:42.384 5   4 255 130312 temperature:sid = 36; instance = 0; source = Sea Temperature; actualTemperature = 17.07 C; setTemperature = Unknown
+19:57:02.827 5  42 255 130312 temperature:sid = 174; instance = 1; source = 143; actualTemperature = 54.79 C; setTemperature = Unknown
+19:56:59.000 5  40 255 130312 temperature:sid = 35; instance = 24; source = 143; actualTemperature = -17.81 C; setTemperature = Unknown
+19:57:03.835 5  36 255 130312 temperature:sid = Unknown; instance = 1; source = Sea Temperature; actualTemperature = 31.92 C; setTemperature = Unknown

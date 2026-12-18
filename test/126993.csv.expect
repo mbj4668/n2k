@@ -1,0 +1,5 @@
+13:57:29.428 7   0 255 126993 heartbeat:dataTransmitOffset = 00:01:00.000; sequenceCounter = 79; controller1State = Unknown; controller2State = Unknown; equipmentStatus = Operational
+13:57:30.179 7   6 255 126993 heartbeat:dataTransmitOffset = 00:01:00.000; sequenceCounter = 79; controller1State = Unknown; controller2State = Unknown; equipmentStatus = Operational
+13:57:39.071 7   1 255 126993 heartbeat:dataTransmitOffset = 00:01:00.000; sequenceCounter = 79; controller1State = Unknown; controller2State = Unknown; equipmentStatus = Operational
+13:57:51.482 7   3 255 126993 heartbeat:dataTransmitOffset = 00:01:00.000; sequenceCounter = 52; controller1State = Unknown; controller2State = Unknown; equipmentStatus = Operational
+13:57:59.194 7   5 255 126993 heartbeat:dataTransmitOffset = 00:01:00.000; sequenceCounter = 52; controller1State = Unknown; controller2State = Unknown; equipmentStatus = Operational

@@ -1,0 +1,6 @@
+09:08:53.034 6   3  12  59392 isoAcknowledgement:control = NAK; groupFunction = Unknown; pgn = 65332
+09:16:42.000 6   5  12  59392 isoAcknowledgement:control = NAK; groupFunction = Unknown; pgn = 65332
+09:16:43.876 6   4  12  59392 isoAcknowledgement:control = NAK; groupFunction = Unknown; pgn = 65332
+11:45:31.660 6  36   1  59392 isoAcknowledgement:control = NAK; groupFunction = Unknown; pgn = 130313
+11:45:31.665 6   5   1  59392 isoAcknowledgement:control = Access Denied; groupFunction = Unknown; pgn = 130313
+11:45:35.104 6   1   5  59392 isoAcknowledgement:control = Access Denied; groupFunction = Unknown; pgn = 130313

@@ -1,0 +1,6 @@
+06:24:59.782 6  60 255 127508 batteryStatus:instance = 0; voltage = 25.88 V; current = 0.7 A; temperature = 16.12 C; sid = Unknown
+08:36:36.071 6  60 255 127508 batteryStatus:instance = 0; voltage = 25.74 V; current = -1.9 A; temperature = 16.25 C; sid = Unknown
+10:16:40.248 6  60 255 127508 batteryStatus:instance = 0; voltage = 26.73 V; current = 6.7 A; temperature = 16.62 C; sid = Unknown
+01:51:25.516 6   0 255 127508 batteryStatus:instance = 3; voltage = 13.03 V; current = 1.7 A; temperature = Unknown; sid = 91
+01:57:45.553 6   0 255 127508 batteryStatus:instance = 2; voltage = 0.00 V; current = 0.0 A; temperature = 23.99 C; sid = 95
+02:05:55.597 6   0 255 127508 batteryStatus:instance = 0; voltage = 26.57 V; current = 11.8 A; temperature = 28.29 C; sid = 61

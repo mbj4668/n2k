@@ -1,0 +1,5 @@
+# From canboat samples/merrimac-actisense-serial-2011.raw and samples/furuno-fap7011c-autopilot-maneuvers.raw
+06:24:59.780,3,129033,36,255,8,F1,3A,30,D9,C5,0D,FF,7F
+08:20:48.021,3,129033,36,255,8,F1,3A,90,55,EA,11,FF,7F
+10:16:42.439,3,129033,36,255,8,F1,3A,40,95,0F,16,FF,7F
+11:45:30.683,3,129033,36,255,8,FF,FF,FF,FF,FF,FF,FF,7F

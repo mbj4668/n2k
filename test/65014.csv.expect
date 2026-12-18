@@ -1,0 +1,4 @@
+19:57:03.279 3 193 255  65014 utilityPhaseABasicAcQuantities:lineLineAcRmsVoltage = 221 V; lineNeutralAcRmsVoltage = 221 V; acFrequency = 50.000 Hz; acRmsCurrent = 20 A
+19:57:07.192 3 193 255  65014 utilityPhaseABasicAcQuantities:lineLineAcRmsVoltage = 221 V; lineNeutralAcRmsVoltage = 221 V; acFrequency = 49.969 Hz; acRmsCurrent = 20 A
+19:57:16.220 3 193 255  65014 utilityPhaseABasicAcQuantities:lineLineAcRmsVoltage = 221 V; lineNeutralAcRmsVoltage = 221 V; acFrequency = 49.992 Hz; acRmsCurrent = 20 A
+19:58:06.163 3 193 255  65014 utilityPhaseABasicAcQuantities:lineLineAcRmsVoltage = 221 V; lineNeutralAcRmsVoltage = 221 V; acFrequency = 50.000 Hz; acRmsCurrent = 20 A

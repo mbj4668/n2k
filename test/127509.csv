@@ -1,0 +1,5 @@
+# From canboat samples/merrimac-actisense-serial-2011.raw and samples/susteranna2020.raw
+# Complete messages split into fast-packet frames
+06:24:59.782,6,127509,60,255,8,00,04,00,00,00,DF,FF,FF
+13:52:37.110,7,127509,1,255,8,00,08,00,00,01,C4,14,F2
+13:52:37.110,7,127509,1,255,8,01,01,00,FF,FF,FF,FF,FF

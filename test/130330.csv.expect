@@ -1,0 +1,1 @@
+13:45:28.997 7  92 255 130330 lightingSystemSettings:globalEnable = Reserved; defaultSettingsCommand = Idle; nameOfTheLightingController = "SC-Lighting Controller"; maxScenes = 40; maxSceneConfigurationCount = 6; maxZones = 6; maxColorSequences = 40; maxColorSequenceColorCount = 20; numberOfPrograms = 7; controllerCapabilities = 1; identifyDevice = Unknown

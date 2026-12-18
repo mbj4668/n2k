@@ -1,0 +1,4 @@
+09:00:42.386 6 225 255 127507 chargerStatus:instance = 0; batteryInstance = Unknown; operatingState = Disabled; chargeMode = Unknown; enabled = On; equalizationPending = Unknown; equalizationTimeRemaining = Unknown
+09:00:42.386 6 129 255 127507 chargerStatus:instance = 49; batteryInstance = 0; operatingState = Disabled; chargeMode = Standalone; enabled = Off; equalizationPending = Unknown; equalizationTimeRemaining = Unknown
+09:00:42.386 6 129 255 127507 chargerStatus:instance = 114; batteryInstance = 6; operatingState = Disabled; chargeMode = Standalone; enabled = Off; equalizationPending = Unknown; equalizationTimeRemaining = Unknown
+13:52:39.655 7   1 255 127507 chargerStatus:instance = 0; batteryInstance = 1; operatingState = Not charging; chargeMode = Unknown; enabled = Off; equalizationPending = Unknown; equalizationTimeRemaining = Unknown

@@ -52,8 +52,9 @@
 -type dec_error() ::
     %% the (generated) pgn decode function failed to decode the
     %% message
-    {pgn_decode_error, Src :: byte(), PGN :: integer(),
-        {Class :: error | exit | throw, Reason :: term(), erlang:stacktrace()}}
+    {pgn_decode_error, Src :: byte(), PGN :: integer(), {
+        Class :: error | exit | throw, Reason :: term(), erlang:stacktrace()
+    }}
     %% a fast packet frame was received but the previous frame was
     %% not found
     | {frame_loss, Src :: byte(), PGN :: integer(), Order :: integer(), PrevIndex :: integer()}.
@@ -300,7 +301,7 @@ fmt_date({Y, M, D}) ->
         [Y, M, D]
     ).
 
-fmt_time(VInt, Decimals) when not is_integer(Decimals) ->
+fmt_time(VInt, Decimals) when Decimals =:= undefined ->
     %% e.g. totalEngineHours; print the number of seconds
     integer_to_list(VInt);
 fmt_time(VInt, Decimals) ->
@@ -368,16 +369,26 @@ fmt_val(MsgName, Name, Val, Fields, Pretty) ->
                             calendar:date_to_gregorian_days({1970, 1, 1}) + Val
                         ),
                     fmt_date(Date);
-                s ->
+                s when Decimals =:= undefined ->
                     fmt_time(Val, Decimals);
+                s when Decimals < 0 ->
+                    %% e.g. resolution 60 (minutes); print as h:m:s
+                    fmt_time(round(Val * Resolution), 0);
+                s ->
+                    %% scale to units of 10^-Decimals s, since the
+                    %% resolution can be e.g. 0.005
+                    fmt_time(
+                        round(Val * Resolution * math:pow(10, Decimals)),
+                        Decimals
+                    );
                 'K' ->
                     ValC = Val * Resolution - 273.15,
                     [
                         io_lib:format("~.*f", [Decimals, ValC]),
                         " C"
                     ];
-                'Pa' when Decimals == -2 ->
-                    ValBar = Val / 1000,
+                'Pa' ->
+                    ValBar = Val * Resolution / 100000,
                     [
                         io_lib:format("~.3f", [ValBar]),
                         " bar"

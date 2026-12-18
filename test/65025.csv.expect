@@ -1,0 +1,6 @@
+19:57:02.826 3 196 255  65025 generatorPhaseAAcReactivePower:reactivePower = 2000000282 VAR; powerFactor = 1.89844 Cos Phi; powerFactorLagging = Lagging
+19:57:02.827 3 195 255  65025 generatorPhaseAAcReactivePower:reactivePower = 2000001055 VAR; powerFactor = 1.96484 Cos Phi; powerFactorLagging = Lagging
+19:57:03.277 3 194 255  65025 generatorPhaseAAcReactivePower:reactivePower = 2000000000 VAR; powerFactor = Unknown; powerFactorLagging = Unknown
+19:58:06.629 3 196 255  65025 generatorPhaseAAcReactivePower:reactivePower = 2000000245 VAR; powerFactor = 1.92188 Cos Phi; powerFactorLagging = Lagging
+19:58:06.162 3 194 255  65025 generatorPhaseAAcReactivePower:reactivePower = 2000000000 VAR; powerFactor = Unknown; powerFactorLagging = Unknown
+19:58:06.825 3 195 255  65025 generatorPhaseAAcReactivePower:reactivePower = 2000001049 VAR; powerFactor = 1.96484 Cos Phi; powerFactorLagging = Lagging

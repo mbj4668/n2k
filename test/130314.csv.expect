@@ -1,0 +1,6 @@
+07:29:32.947 5  43 255 130314 actualPressure:sid = 0; instance = Unknown; source = Atmospheric; pressure = 1.019 bar
+07:29:33.670 5  52 255 130314 actualPressure:sid = Unknown; instance = 0; source = Atmospheric; pressure = 1.018 bar
+07:35:18.979 5  43 255 130314 actualPressure:sid = 0; instance = Unknown; source = Atmospheric; pressure = 1.018 bar
+06:27:57.518 5  43 255 130314 actualPressure:sid = 0; instance = Unknown; source = Atmospheric; pressure = 1.019 bar
+06:27:57.655 5  52 255 130314 actualPressure:sid = Unknown; instance = 0; source = Atmospheric; pressure = 1.018 bar
+06:33:21.819 5  43 255 130314 actualPressure:sid = 0; instance = Unknown; source = Atmospheric; pressure = 1.019 bar

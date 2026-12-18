@@ -1,0 +1,6 @@
+09:16:40.097 5   4 255 130310 environmentalParametersObsolete:sid = Unknown; waterTemperature = Unknown; outsideAmbientAirTemperature = Unknown; atmosphericPressure = Unknown
+09:45:20.796 5   4 255 130310 environmentalParametersObsolete:sid = 105; waterTemperature = 17.86 C; outsideAmbientAirTemperature = Unknown; atmosphericPressure = Unknown
+10:16:42.742 5   4 255 130310 environmentalParametersObsolete:sid = 37; waterTemperature = 17.14 C; outsideAmbientAirTemperature = Unknown; atmosphericPressure = Unknown
+12:06:58.127 5  17 255 130310 environmentalParametersObsolete:sid = Unknown; waterTemperature = Unknown; outsideAmbientAirTemperature = Unknown; atmosphericPressure = Unknown
+12:06:58.495 5  14 255 130310 environmentalParametersObsolete:sid = Unknown; waterTemperature = Unknown; outsideAmbientAirTemperature = 20.66 C; atmosphericPressure = 1.014 bar
+12:09:50.422 5  14 255 130310 environmentalParametersObsolete:sid = Unknown; waterTemperature = Unknown; outsideAmbientAirTemperature = 20.62 C; atmosphericPressure = 1.014 bar

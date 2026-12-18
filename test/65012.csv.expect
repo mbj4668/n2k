@@ -1,0 +1,4 @@
+19:57:03.277 3 193 255  65012 utilityPhaseAAcReactivePower:reactivePower = 1999999994 VAR; powerFactor = 2.00000 Cos Phi; powerFactorLagging = Leading
+19:57:30.152 3 193 255  65012 utilityPhaseAAcReactivePower:reactivePower = 1999999086 VAR; powerFactor = 1.97656 Cos Phi; powerFactorLagging = Leading
+19:58:06.162 3 193 255  65012 utilityPhaseAAcReactivePower:reactivePower = 1999999950 VAR; powerFactor = 2.00000 Cos Phi; powerFactorLagging = Leading
+19:58:06.162 3 193 255  65012 utilityPhaseAAcReactivePower:reactivePower = 1999999950 VAR; powerFactor = 2.00000 Cos Phi; powerFactorLagging = Leading

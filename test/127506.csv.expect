@@ -1,0 +1,6 @@
+06:24:59.782 6  60 255 127506 dcDetailedStatus:sid = Unknown; instance = 0; dcType = Unknown; stateOfCharge = 88 %; stateOfHealth = Unknown; timeRemaining = Unknown; rippleVoltage = Unknown
+06:54:24.385 6  60 255 127506 dcDetailedStatus:sid = Unknown; instance = 0; dcType = Unknown; stateOfCharge = 89 %; stateOfHealth = Unknown; timeRemaining = Unknown; rippleVoltage = Unknown
+08:11:24.166 6  60 255 127506 dcDetailedStatus:sid = Unknown; instance = 0; dcType = Unknown; stateOfCharge = 87 %; stateOfHealth = Unknown; timeRemaining = Unknown; rippleVoltage = Unknown
+01:51:25.526 6   0 255 127506 dcDetailedStatus:sid = 93; instance = 0; dcType = Unknown; stateOfCharge = 73 %; stateOfHealth = Unknown; timeRemaining = 18:12:00; rippleVoltage = Unknown; remainingCapacity = Unknown
+01:55:49.545 6   0 255 127506 dcDetailedStatus:sid = 115; instance = 0; dcType = Unknown; stateOfCharge = 73 %; stateOfHealth = Unknown; timeRemaining = 18:12:00; rippleVoltage = Unknown; remainingCapacity = Unknown
+02:05:51.600 6   0 255 127506 dcDetailedStatus:sid = 54; instance = 0; dcType = Unknown; stateOfCharge = 73 %; stateOfHealth = Unknown; timeRemaining = 18:12:00; rippleVoltage = Unknown; remainingCapacity = Unknown

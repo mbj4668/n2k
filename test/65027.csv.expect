@@ -1,0 +1,6 @@
+19:57:02.827 3 196 255  65027 generatorPhaseABasicAcQuantities:lineLineAcRmsVoltage = 126 V; lineNeutralAcRmsVoltage = 126 V; acFrequency = 60.016 Hz; acRmsCurrent = 5 A
+19:57:02.827 3 195 255  65027 generatorPhaseABasicAcQuantities:lineLineAcRmsVoltage = 233 V; lineNeutralAcRmsVoltage = 233 V; acFrequency = 60.031 Hz; acRmsCurrent = 17 A
+19:57:03.279 3 194 255  65027 generatorPhaseABasicAcQuantities:lineLineAcRmsVoltage = 0 V; lineNeutralAcRmsVoltage = 0 V; acFrequency = Unknown; acRmsCurrent = 0 A
+19:58:06.662 3 196 255  65027 generatorPhaseABasicAcQuantities:lineLineAcRmsVoltage = 126 V; lineNeutralAcRmsVoltage = 126 V; acFrequency = 60.016 Hz; acRmsCurrent = 5 A
+19:58:06.163 3 194 255  65027 generatorPhaseABasicAcQuantities:lineLineAcRmsVoltage = 0 V; lineNeutralAcRmsVoltage = 0 V; acFrequency = Unknown; acRmsCurrent = 0 A
+19:58:06.825 3 195 255  65027 generatorPhaseABasicAcQuantities:lineLineAcRmsVoltage = 233 V; lineNeutralAcRmsVoltage = 233 V; acFrequency = 60.023 Hz; acRmsCurrent = 17 A

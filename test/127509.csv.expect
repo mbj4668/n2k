@@ -1,0 +1,2 @@
+06:24:59.782 6  60 255 127509 inverterStatus:instance = 0; acInstance = 0; dcInstance = 0; operatingState = Unknown; inverterEnable = On
+13:52:37.110 7   1 255 127509 inverterStatus:instance = 0; acInstance = 0; dcInstance = 1; operatingState = Disabled; inverterEnable = Off
