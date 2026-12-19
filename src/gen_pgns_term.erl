@@ -150,12 +150,11 @@ pgn_definitions(
         end
     }.
 
-pgns([{'PGNInfo', _As, Cs} | PGNs], Acc) ->
-    pgns(PGNs, [pgn_info(Cs, 0, []) | Acc]);
-pgns([{_, _As, _Cs} | PGNs], Acc) ->
-    pgns(PGNs, Acc);
-pgns([], Acc) ->
-    lists:reverse(Acc).
+%% Append the PGNs from this file to the PGNs from previous files, keeping
+%% the order of the definitions in each file; the decoder tries PGN
+%% definitions in this order.
+pgns(PGNs, PrevAcc) ->
+    PrevAcc ++ [pgn_info(Cs, 0, []) || {'PGNInfo', _As, Cs} <- PGNs].
 
 pgn_info([{'PGN', _As, [Value]} | T], _PGN, Ps) ->
     pgn_info(T, list_to_integer(Value), Ps);
