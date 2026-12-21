@@ -7,10 +7,22 @@
 -export([decode_string_fixed/1, decode_string_variable/1]).
 -export([encode_string_variable_short_ascii/1]).
 -export([fmt_ms_time/1, fmt_date/1, fmt_hex/2]).
+-export([time_of_day_ms/1, utc_ms/1]).
 -export([encode_nmea_message/2, encode_nmea_fast_message/3]).
 -export([isoRequest/2]).
 
--export_type([canid/0, frame/0, message/0, data/0, dec_error/0, dec_state/0]).
+-export_type([time/0, canid/0, frame/0, message/0, data/0, dec_error/0, dec_state/0]).
+
+-define(MS_PER_DAY, 86_400_000).
+
+%% Time in milliseconds, in one of two forms, told apart by size:
+%%   - < 86_400_000: milliseconds since midnight, date unknown (e.g.,
+%%     the timestamp from a Yacht Devices gateway, or a log file).
+%%     Wraps every 24 hours.
+%%   - >= 86_400_000: UTC milliseconds since the Unix epoch (e.g., from
+%%     a SocketCAN timestamp).
+%% Use time_of_day_ms/1 and utc_ms/1 rather than inspecting the value.
+-type time() :: non_neg_integer().
 
 %% A CANID is a 29-bit number.  When decoded, it is a canid().
 -type canid() ::
@@ -27,8 +39,7 @@
 %% Represents one CAN frame, with additional meta data (time)
 -type frame() ::
     {
-        % milliseconds, wraps every 24 hours
-        Time :: integer(),
+        Time :: time(),
         Id :: canid(),
         % 0-8 bytes
         Data :: binary()
@@ -37,8 +48,7 @@
 %% Represents one NMEA message, with additional meta data (time)
 -type message() ::
     {
-        % milliseconds, wraps every 24 hours
-        Time :: integer(),
+        Time :: time(),
         Id :: canid(),
         Data :: data()
     }.
@@ -281,6 +291,18 @@ fmt_nmea_message({Time, {Pri, PGN, Src, Dst}, {MsgName, Fields}}, Pretty) ->
         string:join(Fs, "; "),
         $\n
     ].
+
+-spec time_of_day_ms(time()) -> non_neg_integer().
+%% Milliseconds since midnight (UTC, if the time is absolute).
+time_of_day_ms(Time) ->
+    Time rem ?MS_PER_DAY.
+
+-spec utc_ms(time()) -> {ok, non_neg_integer()} | undefined.
+%% UTC milliseconds since the Unix epoch, if the time is absolute.
+utc_ms(Time) when Time >= ?MS_PER_DAY ->
+    {ok, Time};
+utc_ms(_) ->
+    undefined.
 
 fmt_ms_time(Milliseconds) ->
     Ms = Milliseconds rem 1000,
